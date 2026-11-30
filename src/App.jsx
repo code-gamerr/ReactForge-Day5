@@ -1,6 +1,6 @@
 import {BrowserRouter, Routes, Route} from "react-router-dom";
-import LandingPage from "./pages/LandingPage";
-import ChatBot from "./pages/Chatbot";
+import LandingPage from "./pages/LandingPage.jsx";
+import ChatBot from "./pages/Chatbot.jsx";
 
 
 function App(){
