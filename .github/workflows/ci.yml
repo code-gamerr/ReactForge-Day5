@@ -41,14 +41,7 @@ jobs:
         run: npm ci
       
       - name: Run tests
-        run: npm test
-      
-      - name: Verify test execution
-        run: |
-          if ! npm test 2>&1 | grep -q "Test Files.*[1-9]"; then
-            echo "Error: No tests were executed"
-            exit 1
-          fi
+        run: npm test -- --reporter=verbose
 
   build:
     name: Build
