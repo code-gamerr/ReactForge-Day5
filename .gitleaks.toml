@@ -1,0 +1,10 @@
+[extend]
+useDefault = true
+
+title = "AI Chatbot GitLeaks Configuration"
+
+[extend.allowlist]
+description = "Allow Vite environment variable patterns"
+regexes = [
+  '''VITE_[A-Z_]+''',
+]
