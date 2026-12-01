@@ -10,14 +10,16 @@ vi.mock('../services/apiClient', () => {
     GEMINI: 'gemini',
   };
 
+  const mockStreamChat = vi.fn().mockImplementation(async function* () {
+    yield 'Test ';
+    yield 'response';
+  });
+
   const APIClient = vi.fn().mockImplementation((provider, apiKey) => {
     return {
       provider,
       apiKey,
-      streamChat: vi.fn().mockImplementation(async function* () {
-        yield 'Test ';
-        yield 'response';
-      }),
+      streamChat: mockStreamChat,
       getProviderName: () => provider === ProviderType.OLLAMA ? 'Ollama' : 'Gemini',
     };
   });
@@ -41,6 +43,7 @@ const renderChatBot = () => {
 describe('ChatBot', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    APIClient.checkOllamaConnection.mockResolvedValue(true);
   });
 
   it('should render chat interface', () => {
@@ -57,9 +60,11 @@ describe('ChatBot', () => {
     expect(screen.getByText(/Ollama \(Local\)/)).toBeInTheDocument();
   });
 
-  it.skip('should send message and display response', async () => {
-    // Skipped: Flaky timing issue in CI
+  it('should send message and display response', async () => {
     renderChatBot();
+    
+    // Wait for initial render to complete
+    await screen.findByText('AI ChatBot');
     
     const input = screen.getByPlaceholderText('Ask anything...');
     const sendButton = screen.getByRole('button', { name: /send/i });
@@ -67,13 +72,15 @@ describe('ChatBot', () => {
     fireEvent.change(input, { target: { value: 'Hello' } });
     fireEvent.click(sendButton);
 
+    // User message appears
+    const userMessage = await screen.findByText('Hello', {}, { timeout: 3000 });
+    expect(userMessage).toBeInTheDocument();
+    
+    // Bot message should appear
     await waitFor(() => {
-      expect(screen.getByText(/You:/)).toBeInTheDocument();
-    }, { timeout: 5000 });
-
-    await waitFor(() => {
-      expect(screen.getByText(/Bot:/)).toBeInTheDocument();
-    }, { timeout: 5000 });
+      const botMessages = screen.queryAllByText(/Bot:/);
+      expect(botMessages.length).toBeGreaterThan(0);
+    }, { timeout: 3000 });
   });
 
   it('should not send empty messages', async () => {
@@ -87,40 +94,43 @@ describe('ChatBot', () => {
     });
   });
 
-  it.skip('should handle Enter key to send message', async () => {
-    // Skipped: Flaky timing issue in CI
+  it('should handle Enter key to send message', async () => {
     renderChatBot();
+    
+    // Wait for initial render
+    await screen.findByText('AI ChatBot');
     
     const input = screen.getByPlaceholderText('Ask anything...');
 
     fireEvent.change(input, { target: { value: 'Test message' } });
     fireEvent.keyDown(input, { key: 'Enter', code: 'Enter', shiftKey: false });
 
-    await waitFor(() => {
-      expect(screen.getByText(/You:/)).toBeInTheDocument();
-    }, { timeout: 5000 });
+    // User message appears
+    const message = await screen.findByText('Test message', {}, { timeout: 3000 });
+    expect(message).toBeInTheDocument();
   });
 
-  it.skip('should show Gemini API key input when provider is switched', async () => {
-    // Skipped: Flaky timing issue in CI
+  it('should show Gemini API key input when provider is switched', async () => {
     renderChatBot();
+    
+    // Wait for initial render
+    await screen.findByText('AI ChatBot');
     
     const select = screen.getByRole('combobox');
     fireEvent.change(select, { target: { value: ProviderType.GEMINI } });
 
+    // Show/Hide API Key button appears when switching to Gemini
     await waitFor(() => {
-      const button = screen.queryByText(/API Key/i);
-      expect(button).toBeInTheDocument();
-    }, { timeout: 5000 });
+      const buttons = screen.queryAllByText(/API Key/i);
+      expect(buttons.length).toBeGreaterThan(0);
+    }, { timeout: 3000 });
   });
 
   it('should show error when Ollama is not connected', async () => {
-    APIClient.checkOllamaConnection = vi.fn().mockResolvedValue(false);
+    APIClient.checkOllamaConnection.mockResolvedValue(false);
     renderChatBot();
 
-    await waitFor(() => {
-      expect(screen.getByText(/Ollama is not running/i)).toBeInTheDocument();
-    });
+    expect(await screen.findByText(/Ollama is not running/i)).toBeInTheDocument();
   });
 
   it('should disable send button while loading', async () => {

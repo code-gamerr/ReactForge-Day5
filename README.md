@@ -5,7 +5,7 @@ A modern, dual-provider AI chatbot built with React and Vite. Chat with AI using
 [![Deploy to GitHub Pages](https://github.com/code-gamerr/ai-chatbot/workflows/Deploy%20to%20GitHub%20Pages/badge.svg)](https://github.com/code-gamerr/ai-chatbot/actions)
 [![CI](https://github.com/code-gamerr/ai-chatbot/workflows/CI/badge.svg)](https://github.com/code-gamerr/ai-chatbot/actions)
 
-🔗 **[Live Demo](https://code-gamerr.github.io/ai-chatbot/)**
+🔗 **[Live Demo](https://code-gamerr.github.io/ReactForge-Day5/)**
 
 > **Note:** The live demo requires you to either run Ollama locally or provide your own Gemini API key.
 
@@ -117,7 +117,7 @@ This repository is configured for automatic deployment to GitHub Pages.
 2. Under **Source**, select **GitHub Actions**
 3. Push to `main` branch - deployment happens automatically
 
-The app will be available at: `https://[your-username].github.io/ai-chatbot/`
+The app will be available at: `https://code-gamerr.github.io/ReactForge-Day5/`
 
 ### Custom Deployment
 
